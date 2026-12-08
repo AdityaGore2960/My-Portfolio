@@ -1,17 +1,61 @@
 "use client";
 
 import { useState } from "react";
-import { Mail, Phone, MapPin, Send, Github, Linkedin, Twitter } from "lucide-react";
+import { Mail, Phone, MapPin, Send, Github, Linkedin } from "lucide-react";
+
+const RECIPIENT_EMAIL = "adityagore7956@gmail.com";
 
 export default function ContactSection() {
   const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
-  const [sent, setSent] = useState(false);
+  const [status, setStatus] = useState<"idle" | "submitting" | "sent" | "error">("idle");
+  const [errorMsg, setErrorMsg] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSent(true);
-    setTimeout(() => setSent(false), 4000);
-    setForm({ name: "", email: "", subject: "", message: "" });
+    if (status === "submitting") return;
+
+    const trimmed = {
+      name: form.name.trim(),
+      email: form.email.trim(),
+      subject: form.subject.trim(),
+      message: form.message.trim(),
+    };
+
+    if (!trimmed.name || !trimmed.email || !trimmed.subject || !trimmed.message) {
+      setStatus("error");
+      setErrorMsg("Please fill out all fields before sending.");
+      return;
+    }
+
+    setStatus("submitting");
+    setErrorMsg("");
+
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(trimmed),
+      });
+
+      const data = await res.json().catch(() => null);
+
+      if (!res.ok) {
+        throw new Error(data?.error || "Failed to send message. Please try again.");
+      }
+
+      setStatus("sent");
+      setForm({ name: "", email: "", subject: "", message: "" });
+      setTimeout(() => setStatus("idle"), 4000);
+    } catch (err) {
+      setStatus("error");
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : "Something went wrong. Please email directly."
+      );
+    }
   };
 
   return (
@@ -41,26 +85,38 @@ export default function ContactSection() {
 
           <div className="flex flex-col gap-5 mb-10">
             {[
-              { icon: Mail, label: "Email", value: "adityagore068@gmail.com", href: "mailto:adityagore068@gmail.com" },
+              { icon: Mail, label: "Email", value: RECIPIENT_EMAIL, href: `mailto:${RECIPIENT_EMAIL}` },
               { icon: Phone, label: "Phone", value: "+91 9405332960", href: "tel:+919405332960" },
-              { icon: MapPin, label: "Location", value: "Vadodara, Gujarat, India", href: "#" },
-            ].map(({ icon: Icon, label, value, href }) => (
-              <a
-                key={label}
-                href={href}
-                className="group flex items-center gap-4 text-mid-gray hover:text-charcoal transition-colors duration-200"
-              >
-                <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center flex-shrink-0 group-hover:bg-accent/20 transition-colors">
-                  <Icon size={16} className="text-accent" />
+              { icon: MapPin, label: "Location", value: "Vadodara, Gujarat, India", href: null },
+            ].map(({ icon: Icon, label, value, href }) => {
+              const content = (
+                <>
+                  <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center flex-shrink-0 group-hover:bg-accent/20 transition-colors">
+                    <Icon size={16} className="text-accent" />
+                  </div>
+                  <div>
+                    <p className="text-[10px] uppercase tracking-widest font-bold text-mid-gray">
+                      {label}
+                    </p>
+                    <p className="text-sm font-semibold text-charcoal">{value}</p>
+                  </div>
+                </>
+              );
+
+              return href ? (
+                <a
+                  key={label}
+                  href={href}
+                  className="group flex items-center gap-4 text-mid-gray hover:text-charcoal transition-colors duration-200"
+                >
+                  {content}
+                </a>
+              ) : (
+                <div key={label} className="group flex items-center gap-4 text-mid-gray">
+                  {content}
                 </div>
-                <div>
-                  <p className="text-[10px] uppercase tracking-widest font-bold text-mid-gray">
-                    {label}
-                  </p>
-                  <p className="text-sm font-semibold text-charcoal">{value}</p>
-                </div>
-              </a>
-            ))}
+              );
+            })}
           </div>
 
           {/* Socials */}
@@ -87,10 +143,15 @@ export default function ContactSection() {
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="text-[10px] uppercase tracking-widest font-bold text-charcoal block mb-1.5">
+              <label
+                htmlFor="contact-name"
+                className="text-[10px] uppercase tracking-widest font-bold text-charcoal block mb-1.5"
+              >
                 Name
               </label>
               <input
+                id="contact-name"
+                name="name"
                 type="text"
                 required
                 placeholder="Enter your Name"
@@ -100,10 +161,15 @@ export default function ContactSection() {
               />
             </div>
             <div>
-              <label className="text-[10px] uppercase tracking-widest font-bold text-charcoal block mb-1.5">
+              <label
+                htmlFor="contact-email"
+                className="text-[10px] uppercase tracking-widest font-bold text-charcoal block mb-1.5"
+              >
                 Email
               </label>
               <input
+                id="contact-email"
+                name="email"
                 type="email"
                 required
                 placeholder="Enter your Email"
@@ -115,10 +181,15 @@ export default function ContactSection() {
           </div>
 
           <div>
-            <label className="text-[10px] uppercase tracking-widest font-bold text-charcoal block mb-1.5">
+            <label
+              htmlFor="contact-subject"
+              className="text-[10px] uppercase tracking-widest font-bold text-charcoal block mb-1.5"
+            >
               Subject
             </label>
             <input
+              id="contact-subject"
+              name="subject"
               type="text"
               required
               placeholder="Enter your Subject"
@@ -129,10 +200,15 @@ export default function ContactSection() {
           </div>
 
           <div>
-            <label className="text-[10px] uppercase tracking-widest font-bold text-charcoal block mb-1.5">
+            <label
+              htmlFor="contact-message"
+              className="text-[10px] uppercase tracking-widest font-bold text-charcoal block mb-1.5"
+            >
               Message
             </label>
             <textarea
+              id="contact-message"
+              name="message"
               required
               rows={5}
               placeholder="Enter your Message"
@@ -142,12 +218,27 @@ export default function ContactSection() {
             />
           </div>
 
+          {status === "error" && (
+            <p className="text-xs text-red-600 font-medium" role="alert">
+              {errorMsg}{" "}
+              <a
+                href={`mailto:${RECIPIENT_EMAIL}?subject=${encodeURIComponent(form.subject)}&body=${encodeURIComponent(form.message)}`}
+                className="underline font-bold"
+              >
+                Email directly
+              </a>
+            </p>
+          )}
+
           <button
             type="submit"
-            className="flex items-center justify-center gap-2 bg-accent text-white font-bold px-8 py-3.5 text-sm tracking-widest uppercase rounded-sm shadow-lg hover:bg-[#7e22ce] hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 w-fit"
+            disabled={status === "submitting"}
+            className="flex items-center justify-center gap-2 bg-accent text-white font-bold px-8 py-3.5 text-sm tracking-widest uppercase rounded-sm shadow-lg hover:bg-[#7e22ce] hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 w-fit disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0"
           >
-            {sent ? (
+            {status === "sent" ? (
               <span>Message Sent ✓</span>
+            ) : status === "submitting" ? (
+              <span>Sending...</span>
             ) : (
               <>
                 <Send size={14} />

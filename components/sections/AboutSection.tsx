@@ -24,8 +24,8 @@ export default function AboutSection() {
           <p className="text-mid-gray leading-relaxed mb-4 text-base">
             I'm <strong className="text-charcoal">Aditya Gore</strong> — a Full-Stack Developer &amp; AI Engineer
             passionate about building modern web applications, intelligent AI systems, and scalable backend architectures.
-            Experienced with React, Next.js, Node.js, FastAPI, MongoDB, PostgreSQL, Docker, and LLM-powered applications.
-            Currently focused on Generative AI, RAG systems, and software engineering best practices.
+            Experienced with React, Next.js, Node.js, FastAPI, MongoDB, MySQL, Docker, and LLM-powered applications.
+            Currently focused on Generative AI, RAG systems, OCR systems and building AI-powered applications.
           </p>
         </div>
 

@@ -1,8 +1,8 @@
 const contacts = [
   {
     label: "Email",
-    value: "adityagore068@gmail.com",
-    href: "mailto:adityagore068@gmail.com",
+    value: "adityagore7956@gmail.com",
+    href: "mailto:adityagore7956@gmail.com",
   },
   {
     label: "Phone",
