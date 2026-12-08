@@ -1,35 +1,49 @@
-# dependencies
+# Dependencies
 /node_modules
 /.pnp
-.pnp.js
+.pnp.*
 
-# testing
-/coverage
-
-# next.js
+# Next.js & build outputs
 /.next/
 /out/
-
-# production
 /build
+/dist
 
-# misc
-.DS_Store
+# Testing & coverage
+/coverage
+/.nyc_output
+
+# Environment variables & secrets (keep .env.example tracked)
+.env
+.env.local
+.env.*.local
+!.env.example
 *.pem
+*.key
 
-# debug
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Logs & caches
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+.eslintcache
+.turbo
 
-# local env files
-.env*.local
-.env
-
-# vercel
+# Deployment
 .vercel
+.netlify
 
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
